@@ -18,7 +18,7 @@ export class AuthenticationService {
     const loginStatus = sessionStorage.getItem('login');
     if (loginStatus != null && loginStatus != 'null') {
       this._isLoggedIn = true;
-      this.expireTime = JSON.parse(loginStatus).expires_in as number;
+      this.expireTime = Number(JSON.parse(loginStatus).expireTime) || 0;
     }
   }
 

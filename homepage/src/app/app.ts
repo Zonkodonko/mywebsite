@@ -35,15 +35,16 @@ export class App implements OnInit {
   public isShowLoginButton: boolean = false;
 
   ngOnInit(): void {
+    // Keep <html lang> in sync (screen readers, hyphenation, translation tools)
+    this.translateService.onLangChange.subscribe(({lang}) => document.documentElement.lang = lang);
     if (navigator.language.includes('de')) {
       this.translateService.use('de')
     } else {
       this.translateService.use('en');
     }
     this.authService.logoutEvent.subscribe(() => {
-      if(this._countdownLoop) {
-        clearTimeout(this._countdownLoop);
-      }
+      clearInterval(this._countdownLoop);
+      this._countdownLoop = undefined;
     });
     this.authService.loginEvent.subscribe(() => {
       this.startSessionCountdown();
@@ -118,9 +119,12 @@ export class App implements OnInit {
   }
 
   startSessionCountdown() {
+    // Stop the previous loop, otherwise every login adds another interval running in parallel
+    clearInterval(this._countdownLoop);
+    this.sessionExpireTime = Math.max(0, this.authService.expireTime - Date.now());
     //loop every second
     this._countdownLoop = setInterval(() => {
-      this.sessionExpireTime = this.authService.expireTime - Date.now();
+      this.sessionExpireTime = Math.max(0, this.authService.expireTime - Date.now());
     }, 1000);
 
   }
