@@ -8,7 +8,19 @@
       "title": "Über mich"
     },
     "experience": {
-      "title": "Karriere"
+      "title": "Karriere",
+      "add": "Neuen Karriereschritt hinzufügen",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "dialog": {
+        "title": "Karriereschritt anlegen",
+        "editTitle": "Karriereschritt bearbeiten",
+        "from": "Von",
+        "to": "Bis",
+        "ongoing": "Aktuelle Position",
+        "descriptionHint": "Ein Stichpunkt pro Zeile",
+        "invalidPeriod": "Das Ende liegt vor dem Beginn"
+      }
     },
     "skills": {
       "title": "Skill Set",

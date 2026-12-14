@@ -1,0 +1,17 @@
+.dialog-form {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  grid-column-gap: 2rem;
+
+  * {
+    align-self: center;
+  }
+}
+
+.full-row {
+  grid-column: 1 / -1;
+}
+
+.second-column {
+  grid-column: 2;
+}

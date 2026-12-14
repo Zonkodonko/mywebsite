@@ -8,6 +8,7 @@ import {NgbCollapse} from '@ng-bootstrap/ng-bootstrap';
 import {SkillOverviewComponent} from './skill-overview/skill-overview.component';
 import {TranslatePipe} from '@ngx-translate/core';
 import {AboutmeComponent} from './aboutme/aboutme.component';
+import {CareerDialog} from './career-dialog/career-dialog';
 import {BlogModule} from '../blog/blog-module';
 
 
@@ -16,7 +17,8 @@ import {BlogModule} from '../blog/blog-module';
     ResumeComponent,
     CareerComponent,
     SkillOverviewComponent,
-    AboutmeComponent
+    AboutmeComponent,
+    CareerDialog
   ],
   imports: [
     CommonModule,

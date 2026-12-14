@@ -1,5 +1,5 @@
 <ul id="career-list">
-  @for (exp of career; track exp.title + exp.from; let isLast = $last) {
+  @for (exp of displayedCareer; track exp.id ?? exp.title + exp.from; let isLast = $last) {
     <li>
       <div class="d-grid bullet-content">
         <div class="bullet-shape">
@@ -13,9 +13,22 @@
             } @else {
               <span class="bullet-period" [innerHTML]="'periodOngoing' | translate:{from:dateFormat(exp.from)}"></span>
             }
+            <!-- Only career steps stored in backend have an id and can be changed -->
+            @if (isLoggedIn && exp.id !== undefined) {
+              <span class="career-step-buttons">
+                <button type="button" class="btn" (click)="openCareerDialog(exp.id)"
+                        [attr.aria-label]="'resume.experience.edit' | translate">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button type="button" class="btn" (click)="deleteCareerStep(exp.id)"
+                        [attr.aria-label]="'resume.experience.delete' | translate">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </span>
+            }
           </div>
         </div>
-        @if (!isLast) {
+        @if (!isLast || isLoggedIn) {
           <div class="connection-line"></div>
         }
         <ul class="bullet-details" intersect-anim>
@@ -24,6 +37,16 @@
           }
         </ul>
       </div>
+    </li>
+  }
+  @if (isLoggedIn) { <!-- Add Button -->
+    <li>
+      <button type="button" class="d-grid bullet-content add-career-step" (click)="openCareerDialog()">
+        <span class="bullet-shape add-bullet-shape">
+          <i class="bi bi-plus"></i>
+        </span>
+        <span class="bullet-header add-career-step-text">{{ "resume.experience.add" | translate }}</span>
+      </button>
     </li>
   }
 </ul>

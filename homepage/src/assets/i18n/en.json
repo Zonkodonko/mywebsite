@@ -8,7 +8,19 @@
       "title": "About me"
     },
     "experience": {
-      "title": "Experience"
+      "title": "Experience",
+      "add": "Add a new career step",
+      "edit": "Edit",
+      "delete": "Delete",
+      "dialog": {
+        "title": "Create career step",
+        "editTitle": "Edit career step",
+        "from": "From",
+        "to": "To",
+        "ongoing": "Current position",
+        "descriptionHint": "One bullet point per line",
+        "invalidPeriod": "The end is before the start"
+      }
     },
     "skills": {
       "title": "Skillset",

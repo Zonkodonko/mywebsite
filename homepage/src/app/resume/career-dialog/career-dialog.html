@@ -1,0 +1,49 @@
+<div class="modal-header container-primary">
+  {{ (isEdit ? "resume.experience.dialog.editTitle" : "resume.experience.dialog.title") | translate }}
+</div>
+<div class="d-flex flex-column p-3 modal-content">
+  <form class="dialog-form">
+    <!-- TITLE -->
+    <app-multi-language-text-input class="full-row" #titleWrapper
+                                   [formGroup]="titleControlGroup"
+                                   [languages]="languages"
+                                   [label]="'global.title'"
+                                   [selectedLanguage]="'de'"
+                                   [size]="'small'"
+    ></app-multi-language-text-input>
+    <ng-container *ngTemplateOutlet="titleWrapper.componentWrapper"></ng-container>
+
+    <!-- DESCRIPTION: one bullet point per line -->
+    <app-multi-language-text-input class="full-row" #descriptionWrapper
+                                   [formGroup]="descriptionControlGroup"
+                                   [languages]="languages"
+                                   [label]="'global.description'"
+                                   [selectedLanguage]="'de'"
+                                   [size]="'big'"
+    ></app-multi-language-text-input>
+    <ng-container *ngTemplateOutlet="descriptionWrapper.componentWrapper"></ng-container>
+    <small class="second-column form-text">{{ "resume.experience.dialog.descriptionHint" | translate }}</small>
+
+    <!-- PERIOD -->
+    <ng-container [formGroup]="periodControlGroup">
+      <label for="fromInput" class="mt-3">{{ "resume.experience.dialog.from" | translate }}</label>
+      <input id="fromInput" class="form-control mt-3" type="month" formControlName="from">
+
+      <label for="toInput" class="mt-3">{{ "resume.experience.dialog.to" | translate }}</label>
+      <div class="d-flex align-items-center gap-3 mt-3">
+        <input id="toInput" class="form-control" type="month" formControlName="to">
+        <div class="form-check text-nowrap mb-0">
+          <input id="ongoingInput" class="form-check-input" type="checkbox" formControlName="ongoing">
+          <label for="ongoingInput" class="form-check-label">{{ "resume.experience.dialog.ongoing" | translate }}</label>
+        </div>
+      </div>
+      @if (periodControlGroup.hasError('invalidPeriod')) {
+        <small class="second-column text-danger mt-2">{{ "resume.experience.dialog.invalidPeriod" | translate }}</small>
+      }
+    </ng-container>
+  </form>
+</div>
+<div class="modal-footer">
+  <button class="btn btn-secondary" (click)="cancel()">{{ "global.cancel" | translate }}</button>
+  <button class="btn btn-primary" [disabled]="form.invalid" (click)="save()">{{ "global.save" | translate }}</button>
+</div>

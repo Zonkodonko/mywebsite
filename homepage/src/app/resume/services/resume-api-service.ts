@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {Skill} from '../data/ResumeData';
+import {CareerStepRaw, NewCareerStep, Skill} from '../data/ResumeData';
 import environment from '../../../environment';
 import {Observable} from 'rxjs';
 import {AuthenticationService} from '../../authentication/authentication.service';
@@ -34,6 +34,40 @@ export class ResumeApiService {
 
   updateAboutMe(aboutMe: string, lang: string) {
     return this.http.post(`${this.url}/aboutme/${lang}`, aboutMe, {headers: this.authService.getAuthHeaders()});
+  }
+
+  /**
+   * Fetch all career steps stored in backend.
+   * @returns career steps sorted by start date, oldest first
+   */
+  fetchCareer(): Observable<CareerStepRaw[]> {
+    return this.http.get<CareerStepRaw[]>(`${this.url}/career`);
+  }
+
+  /**
+   * Create a new career step.
+   * @param careerStep to create
+   * @returns id of the created career step
+   */
+  createCareerStep(careerStep: NewCareerStep): Observable<number> {
+    return this.http.post<number>(`${this.url}/career`, careerStep, {headers: this.authService.getAuthHeaders()});
+  }
+
+  /**
+   * Replace the data of an existing career step.
+   * @param id of the career step
+   * @param careerStep new data of the career step
+   */
+  updateCareerStep(id: number, careerStep: NewCareerStep): Observable<any> {
+    return this.http.put(`${this.url}/career/${id}`, careerStep, {headers: this.authService.getAuthHeaders()});
+  }
+
+  /**
+   * Delete a career step.
+   * @param id of the career step
+   */
+  deleteCareerStep(id: number): Observable<any> {
+    return this.http.delete(`${this.url}/career/${id}`, {headers: this.authService.getAuthHeaders()});
   }
 
 }
