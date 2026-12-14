@@ -1,10 +1,25 @@
+// Blue theme: classic and plain. White page with navy surfaces and no glass
+// effect, so blog articles are easy to read. On the blog the animated background
+// is hidden (see BlobBackground), on other pages it uses the blue blob colors.
 @use './default' with (
   $body-bg: white,
   $body-color: #081531,
   $body-secondary-bg: #000b9b,
+  $body-secondary-color: #4a5672,
   $light: #adadad,
   $primary: #0C1F42FF,
   $secondary: #14336d,
   $tertiary: rgb(208,208,208),
-  $box-shadow: 1px 1px 15px 1px rgba(0,0,0,0.5)
+  $accent: #14336d,
+  $box-shadow: 1px 1px 15px 1px rgba(0,0,0,0.5),
+  $font-family-sans-serif: (system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif),
+  $headings-font-family: inherit,
+  $surface-alpha: 1,
+  $surface-color: white,
+  $surface-blur: 0,
+  $border-subtle: rgba(0, 0, 0, 0.1),
+  $color-scheme: light,
+  $blob-color-1: #1e3a8a, // navy
+  $blob-color-2: #0c5480, // ocean blue
+  $blob-color-3: #3e2c8c // indigo violet
 );

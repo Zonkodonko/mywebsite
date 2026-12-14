@@ -1,7 +1,21 @@
-import {Component, EventEmitter, Input, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {AuthenticationService} from '../../authentication/authentication.service';
 import {Skill} from '../data/ResumeData';
 import {ResumeApiService} from '../services/resume-api-service';
+
+type Category = { cat: string, skills: Skill[] };
+
+const CATEGORY_ORDER = [
+  'programminglanguages',
+  'backend',
+  'web',
+  'databases',
+  'devops',
+  'devtools',
+  'os',
+  'other',
+];
 
 @Component({
   selector: 'app-skill-overview',
@@ -13,120 +27,81 @@ export class SkillOverviewComponent implements OnInit {
 
   static readonly MODE_KEY = "skillEditMode";
 
-  @Input()
-  public maxLevel!: number;
+  public isEditMode = false;
 
-  public _skills!: Map<number,Skill>;
+  public sortedCategories: Category[] = CATEGORY_ORDER.map(cat => ({cat, skills: []}));
 
-  private pendingSkills: Skill[] = [];
+  /**
+   * All currently displayed skills (including newly added ones).
+   * Skills are tracked by object reference, NOT by `id`: the local fallback
+   * data (resources/resume.ts) has no ids. A map keyed by `id` collapsed all
+   * skills onto the key `undefined`, so only a single skill was left.
+   */
+  private _skills: Skill[] = [];
 
-  public collapsedCategories: string[] = [];
-
-  public isEditMode: boolean = false;
-
+  /** Untouched copy used to reset (cancel / error while saving). */
   private originalSkills: Skill[] = [];
 
-  private categories: Map<string, { name: string, level: number, category: string }[]> = new Map();
-  public sortedCategories: {cat: string, skills: Skill[]}[] = [
-    {cat: 'programminglanguages', skills: []},
-    {cat: 'backend', skills: []},
-    {cat: 'web', skills: []},
-    {cat: 'databases', skills: []},
-    {cat: 'devops', skills: []},
-    {cat: 'devtools', skills: []},
-    {cat: 'os', skills: []},
-    {cat: 'other', skills: []}
-  ];
-
-  public colorIterator = [
-    'red',
-    'purple',
-    'blue',
-    'orange',
-    'green',
-    'yellow',
-    'pink',
-    'brown',
-  ]
-
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(private authenticationService: AuthenticationService, private resumeService: ResumeApiService) {
   }
 
-  getColor(index: number) {
-    let i = index % this.colorIterator.length;
-    return this.colorIterator[i];
-  }
-
   ngOnInit(): void {
-    this.isEditMode = sessionStorage.getItem(SkillOverviewComponent.MODE_KEY) == 'true';
-    this.authenticationService.logoutEvent.subscribe(() => {
-      this.isEditMode = false;
-      sessionStorage.setItem(SkillOverviewComponent.MODE_KEY, this.isEditMode.toString());
-      this.skills = this.originalSkills;
-    });
+    this.isEditMode = this.isLoggedIn && sessionStorage.getItem(SkillOverviewComponent.MODE_KEY) == 'true';
+    this.authenticationService.logoutEvent
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.setEditMode(false);
+        this.applySkills(this.originalSkills);
+      });
   }
 
   @Input()
-  public set skills(skills: Skill[]) {
-    this.originalSkills = skills;
-    if(skills.length > 0) {
-      this._skills = new Map(skills.map(skill => [skill.id!, skill]));
-      this.maxLevel = skills.sort((a, b) => a.level - b.level)[skills.length - 1].level!
-      this.sortedCategories.forEach(entry => {
-        this.categories.set(entry.cat, []);
-        entry.skills = [];
-      })
-      this._skills.forEach(skill => {
-        this.categories.get(skill.category)?.push(skill);
-      })
-      this.sortSkillsInCategories();
-    }
-  }
-  /**
-   * Transfer category data to sortedCategories.
-   */
-  private sortSkillsInCategories() {
-    this.sortedCategories.forEach(entry => {
-      entry.skills = this.categories.get(entry.cat)!;
-    })
+  public set skills(skills: Skill[] | undefined) {
+    // Copies, so edits don't mutate the input data and a reset stays possible
+    this.originalSkills = (skills ?? []).map(s => ({...s}));
+    this.applySkills(this.originalSkills);
   }
 
-  sortSkills(category: string): { name: string, level: number, category: string }[] {
-    let sortedSkills = this.sortedCategories.find(c => c.cat === category)!.skills!
-    if(!this.isEditMode) {
-      sortedSkills = sortedSkills.sort((a, b) => {
-        if(this.pendingSkills.includes(a)) {
-          return 1;
-        }
-        if (this.pendingSkills.includes(b)) {
-          return -1;
-        }
-        return b.level - a.level
-      });
+  /**
+   * Distributes the skills into the categories (in a fixed order) and sorts
+   * them by level, descending, within each category.
+   */
+  private applySkills(skills: Skill[]) {
+    this._skills = skills.map(s => ({...s}));
+    const byCategory = new Map<string, Skill[]>(CATEGORY_ORDER.map(cat => [cat, []]));
+    for (const skill of this._skills) {
+      // Unknown categories go to "other" instead of silently disappearing
+      (byCategory.get(skill.category) ?? byCategory.get('other')!).push(skill);
     }
-    return sortedSkills;
+    this.sortedCategories = CATEGORY_ORDER.map(cat => ({
+      cat,
+      skills: byCategory.get(cat)!.sort((a, b) => b.level - a.level || a.name.localeCompare(b.name))
+    }));
+  }
+
+  private setEditMode(value: boolean) {
+    this.isEditMode = value;
+    sessionStorage.setItem(SkillOverviewComponent.MODE_KEY, String(value));
   }
 
   toggleEditMode() {
-    if(this.isEditMode) {
-      const skills = this.collectSkillsToSave();
-      this.resumeService.updateSkillset(skills).subscribe({
-        complete: () => {
-          this.isEditMode = !this.isEditMode
-          sessionStorage.setItem(SkillOverviewComponent.MODE_KEY, this.isEditMode.toString());
-          this.skills = skills;
-        },
-        error: (error) => {
-          this.skills = this.originalSkills;
-          this.isEditMode = !this.isEditMode
-          sessionStorage.setItem(SkillOverviewComponent.MODE_KEY, this.isEditMode.toString());
-        }
-      });
-    } else {
-      this.isEditMode = !this.isEditMode;
-      sessionStorage.setItem(SkillOverviewComponent.MODE_KEY, this.isEditMode.toString());
+    if (!this.isEditMode) {
+      this.setEditMode(true);
+      return;
     }
+    const skills = this.collectSkillsToSave();
+    this.resumeService.updateSkillset(skills).subscribe({
+      complete: () => {
+        this.setEditMode(false);
+        this.skills = skills;
+      },
+      error: () => {
+        this.setEditMode(false);
+        this.applySkills(this.originalSkills);
+      }
+    });
   }
 
   get isLoggedIn() {
@@ -134,31 +109,23 @@ export class SkillOverviewComponent implements OnInit {
   }
 
   collectSkillsToSave(): Skill[] {
-    return [
-      ...Array.from(this._skills.values()),
-      ...this.pendingSkills.filter(s => s.name != null && s.name.trim().length > 0)
-    ];
+    return this._skills.filter(s => s.name != null && s.name.trim().length > 0);
   }
 
-  updateSkillLevel(skill: Skill, level: number ) {
-    if(this.isEditMode) {
-      if(skill.id == undefined) {
-        this.pendingSkills.find(s => s.category === skill.category && s.name === skill.name)!.level = level;
-      } else {
-        this._skills.get(skill.id!)!.level = level;
-      }
+  updateSkillLevel(skill: Skill, level: number) {
+    if (this.isEditMode) {
+      skill.level = level;
     }
   }
 
   deleteSkill(skill: Skill) {
-    if(this.isEditMode) {
-      if(skill.id == undefined) {
-      this.pendingSkills.splice(this.pendingSkills.indexOf(skill), 1);
-      } else {
-        this._skills.delete(skill.id!);
-      }
-      const cat = this.sortedCategories.find(c => c.cat === skill.category)!;
-      cat.skills.splice(cat.skills.indexOf(skill), 1);
+    if (!this.isEditMode) {
+      return;
+    }
+    this.removeFrom(this._skills, skill);
+    const cat = this.sortedCategories.find(c => c.skills.includes(skill));
+    if (cat) {
+      this.removeFrom(cat.skills, skill);
     }
   }
 
@@ -167,11 +134,15 @@ export class SkillOverviewComponent implements OnInit {
    * @param category of skill
    */
   addSkill(category: string) {
-    const newSkill = {id: undefined, name: "", level: 0, category: category, description: ""};
-    this.pendingSkills.push(newSkill);
+    const newSkill: Skill = {id: undefined, name: "", level: 0, category: category, description: ""};
+    this._skills.push(newSkill);
     this.sortedCategories.find(c => c.cat === category)!.skills.push(newSkill);
   }
 
-
-
+  private removeFrom(list: Skill[], skill: Skill) {
+    const i = list.indexOf(skill);
+    if (i >= 0) {
+      list.splice(i, 1);
+    }
+  }
 }

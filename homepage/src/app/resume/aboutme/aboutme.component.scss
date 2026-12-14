@@ -1,12 +1,14 @@
 $portrait-height: 20rem;
-$zindex-portrait:2;
-$zindex-aboutme:$zindex-portrait - 1;
 
 #portrait {
   width: auto;
   height: $portrait-height;
-  border-radius: 4%;
-  z-index: $zindex-portrait;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--bs-border-radius);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 20px 60px -20px rgba(0, 0, 0, .8);
+  flex-shrink: 0;
 }
 
 #edit-icon {
@@ -17,46 +19,47 @@ $zindex-aboutme:$zindex-portrait - 1;
 
 .aboutme-content {
   flex-direction: row;
-  gap: 2.5rem;
-  z-index: $zindex-aboutme;
+  gap: clamp(1.5rem, 4vw, 3rem);
+
   .aboutme-text {
-    transform: translateX(-100%);
+    flex: 1;
+    transform: translateX(-3rem);
     opacity: 0;
-    border: none;
-    resize: none;
+
     &.show-intersect {
-      width: 100%;
       transform: translateX(0);
       opacity: 1;
     }
-    &.edit {
-      border: 0.1rem dashed white;
+
+    ::ng-deep p:last-child {
+      margin-bottom: 0;
     }
   }
 }
 
 .aboutme-input {
-  border: dashed 0.1rem white;
+  border: 1px dashed rgba(var(--accent-rgb), .6);
+  border-radius: var(--bs-border-radius);
   height: $portrait-height;
   width: 100%;
   padding: 1rem;
+  resize: vertical;
 }
 
 @media screen and (max-aspect-ratio: 3/4), (max-width: 35rem) {
-  #aboutme {
-    width: 100%;
-  }
-
   .aboutme-content {
     flex-direction: column;
+
     .aboutme-text {
-      transform: unset;
-      resize: none;
-      border: none;
-      &.show {
-        transform: unset;
-        max-height: 40rem;
+      transform: translateY(2rem);
+
+      &.show-intersect {
+        transform: none;
       }
     }
+  }
+
+  #portrait {
+    display: none;
   }
 }

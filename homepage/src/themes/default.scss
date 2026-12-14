@@ -1,54 +1,68 @@
+// =====================================================================
+//  Default theme (dark violet)
+//  Variables marked `!default` can be overridden by other themes via
+//  `@use ... with` (see blue.scss).
+// =====================================================================
 
-/* You can add global styles to this file, and also import other style files */
-// 1. Include functions first (so you can manipulate colors, SVGs, calc, etc)
+// 1. Bootstrap functions (needed for color manipulation)
 @import "../../node_modules/bootstrap/scss/functions";
 
-// 2. Include any default variable overrides here
-$body-bg: #20002d !default;
-$body-secondary-bg: #e7e4cc !default;
-$body-secondary-color: #212121 !default;
-$body-color: #fff !default;
-$font-family-sans-serif: 'Roboto', sans-serif;
+// 2. Variable overrides
+$body-bg: #09080f !default;
+$body-color: #e7e5f0 !default;
+$body-secondary-bg: #15131f !default;
+$body-secondary-color: #a9a5bd !default;
+$light: #d9d6e6 !default;
+
+$primary: #2b2152 !default;
+$secondary: #7c6cf2 !default;
+$tertiary: #1a1726 !default;
+$accent: #a78bfa !default;
+
+// Palette of the animated background (app-blob-background).
+// Keep it to a few muted colors so the background stays dark and calm.
+$blob-color-1: #582cc4 !default; // violet
+$blob-color-2: #8600c9 !default; // indigo
+$blob-color-3: #620080 !default; // muted petrol
+// Size factor for all blobs (1 = original size)
+$blob-scale: 0.5 !default;
+// Number of blobs (1-12). The first five use a hand-tuned layout.
+$blob-count: 4 !default;
+// Animation speed factor (1 = normal, 0.5 = half speed, 0 = frozen)
+$blob-speed: 1.4 !default;
+
+$surface-alpha: 0.55 !default;
+// Text color on surfaces (.glass, .container-primary, .back-button)
+$surface-color: $body-color !default;
+// Background blur of surfaces; 0 gives plain, solid surfaces
+$surface-blur: 18px !default;
+$border-subtle: rgba(255, 255, 255, 0.08) !default;
+// Browser UI (form controls, scrollbars) in light or dark
+$color-scheme: dark !default;
+$box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6) !default;
+
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !default;
+$headings-font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif !default;
+$headings-font-weight: 600;
 $enable-smooth-scroll: true;
+$border-radius: .3rem;
+$border-radius-lg: .1rem;
 
-$box-shadow: 2px 2px 20px 1px rgba(0,0,0,0.5);
-
-$tertiary: #414141 !default;
+$link-color: $accent !default;
 
 $custom-themes: (
   "tertiary": $tertiary
 );
 
-
-// 3. Include remainder of required Bootstrap stylesheets
-$primary: #2f365e !default;
-$secondary: #6e7eef !default;
-
 @import "../../node_modules/bootstrap/scss/variables";
 
-// 4. Include any default map overrides here
+// 3. Map overrides
 $theme-colors: map-merge($theme-colors, $custom-themes);
 
-// 5. Include remainder of required parts
-@import "../../node_modules/bootstrap/scss/maps";
-@import "../../node_modules/bootstrap/scss/mixins";
-@import "../../node_modules/bootstrap/scss/root";
-
-// 6. Optionally include any other parts as needed
-@import "../../node_modules/bootstrap/scss/utilities";
-@import "../../node_modules/bootstrap/scss/reboot";
-@import "../../node_modules/bootstrap/scss/type";
-@import "../../node_modules/bootstrap/scss/images";
-@import "../../node_modules/bootstrap/scss/containers";
-@import "../../node_modules/bootstrap/scss/grid";
-@import "../../node_modules/bootstrap/scss/helpers";
-
-// 7. Optionally include utilities API last to generate classes based on the Sass map in `_utilities.scss`
-@import "../../node_modules/bootstrap/scss/utilities/api";
-
-
-/* Importing Bootstrap SCSS file. */
-@import 'bootstrap/scss/bootstrap';
+// 4. Import Bootstrap itself ONCE. (Previously the partial imports plus the
+//    full Bootstrap bundle were loaded, so reboot, grid, utilities … ended up
+//    in the CSS twice.)
+@import "../../node_modules/bootstrap/scss/bootstrap";
 
 :root {
   --bs-padding-1: #{map-get($spacers,1)};
@@ -56,6 +70,23 @@ $theme-colors: map-merge($theme-colors, $custom-themes);
   --bs-padding-3: #{map-get($spacers,3)};
   --bs-padding-4: #{map-get($spacers,4)};
 
+  --accent: #{$accent};
+  --accent-rgb: #{to-rgb($accent)};
+
+  //Background BLOBS
+  --blob-color-1: #{$blob-color-1};
+  --blob-color-2: #{$blob-color-2};
+  --blob-color-3: #{$blob-color-3};
+  --blob-scale: #{$blob-scale};
+  --blob-count: #{$blob-count};
+  --blob-speed: #{$blob-speed};
+
+
+  --surface: #{rgba($primary, $surface-alpha)};
+  --surface-strong: #{rgba(mix($primary, $body-bg, 60%), 0.85)};
+  --surface-color: #{$surface-color};
+  --border-subtle: #{$border-subtle};
+  --headings-font: #{$headings-font-family};
 }
 
 @each $name, $color in $theme-colors {
@@ -65,31 +96,49 @@ $theme-colors: map-merge($theme-colors, $custom-themes);
   }
 }
 
+// The background is drawn by the blob animation (app-blob-background).
+// So the base color lives on <html> and <body> stays transparent.
+html {
+  background-color: $body-bg;
+  color-scheme: $color-scheme;
+}
 
-html, body, *{
-  scroll-behavior: smooth !important;
+body {
+  background-color: transparent !important;
+}
+
+html, body, * {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body, * {
+    scroll-behavior: auto;
+  }
+}
+
+::selection {
+  background: rgba($accent, .35);
+  color: #fff;
 }
 
 /* ===== Scrollbar CSS ===== */
-/* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #B5B5B580 #FFFFFF00;
+  scrollbar-color: rgba($body-color, .2) transparent;
 }
 
-/* Chrome, Edge, and Safari */
 *::-webkit-scrollbar {
-  width: 1px;
+  width: 6px;
 }
 
 *::-webkit-scrollbar-track {
-  background: #FFFFFF00;
+  background: transparent;
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #b5b5b5;
-  border-radius: 1px;
-  border: 1px none #ffffff;
+  background-color: rgba($body-color, .2);
+  border-radius: 3px;
 }
 
 .form-control::placeholder {
@@ -101,9 +150,8 @@ html, body, *{
   cursor: pointer;
 }
 
-
 .intersection-observer {
-  transition: all .75s;
+  transition: transform .75s cubic-bezier(.2, .7, .2, 1), opacity .75s ease;
 }
 
 .form-control::file-selector-button {
@@ -111,7 +159,7 @@ html, body, *{
   @extend .btn-secondary;
 }
 
-@each$name, $color in $theme-colors {
+@each $name, $color in $theme-colors {
   .bg-#{$name} {
     background-color: $color !important;
   }
@@ -144,7 +192,6 @@ html, body, *{
     background-color: $color;
     color: color-contrast($color);
   }
-
 }
 
 @each $name, $color in $colors {
@@ -173,17 +220,69 @@ html, body, *{
   }
 }
 
-.back-button {
-  border-radius: 0 2rem 2rem 0;
-  padding-inline: 1rem;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  text-decoration: none;
-  &:hover {
-    text-decoration: underline;
+// ---------------------------------------------------------------------
+//  Glass surfaces
+// ---------------------------------------------------------------------
+.glass,
+.container-primary,
+.card.container-primary {
+  background-color: var(--surface);
+  color: var(--surface-color);
+  @if $surface-blur > 0 {
+    backdrop-filter: blur($surface-blur) saturate(140%);
+    -webkit-backdrop-filter: blur($surface-blur) saturate(140%);
   }
-
-  @extend .container-tertiary;
-
+  .border {
+    border: $border-width solid $border-subtle !important;
+    border-radius: $border-radius;
+  }
 }
+
+.modal-content,
+.popover {
+  background-color: var(--surface-strong);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: $box-shadow;
+}
+
+.modal-backdrop.show {
+  opacity: .6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  letter-spacing: -0.02em;
+}
+
+.btn-primary {
+  --bs-btn-bg: #{$secondary};
+  --bs-btn-border-color: #{$secondary};
+  --bs-btn-hover-bg: #{lighten($secondary, 6%)};
+  --bs-btn-hover-border-color: #{lighten($secondary, 6%)};
+  --bs-btn-active-bg: #{darken($secondary, 4%)};
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+}
+
+.back-button {
+  @extend .container-tertiary;
+  border-radius: 0 2rem 2rem 0;
+  padding: 0.5rem 1.25rem 0.5rem 1rem;
+  text-decoration: none;
+  background-color: var(--surface);
+  color: var(--surface-color);
+  border: 1px solid var(--border-subtle);
+  border-left: none;
+  @if $surface-blur > 0 {
+    backdrop-filter: blur($surface-blur);
+    -webkit-backdrop-filter: blur($surface-blur);
+  }
+  transition: background-color .2s, color .2s, transform .2s;
+
+  &:hover {
+    transform: translateX(-.1rem);
+  }
+}
+
 

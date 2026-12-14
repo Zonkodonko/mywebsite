@@ -1,4 +1,4 @@
-import {Injectable, OnInit} from '@angular/core';
+import {Injectable} from '@angular/core';
 import {Theme, ThemeService} from './theme-service';
 import {EventType, Router} from '@angular/router';
 
@@ -8,7 +8,7 @@ import {EventType, Router} from '@angular/router';
 @Injectable({
   providedIn: 'root'
 })
-export class ThemeByRouteInterception implements OnInit {
+export class ThemeByRouteInterception {
 
   private readonly THEME_MAPPING = new Map<string, Theme>([
     ['blog', Theme.BLUE],
@@ -23,15 +23,11 @@ export class ThemeByRouteInterception implements OnInit {
     });
   }
 
-  ngOnInit(): void {
-    const url = this.router.url;
-    this.changeTheme(url);
-  }
-
   private changeTheme(url: string): void {
     for (const [route, theme] of this.THEME_MAPPING) {
       if (url.includes(route)) {
         this.themeService.changeTheme(theme);
+        return;
       }
     }
   }

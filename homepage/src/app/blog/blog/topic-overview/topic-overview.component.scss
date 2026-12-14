@@ -1,7 +1,6 @@
 .blog-container {
-  min-height: 50vh;
-  padding-top: 6rem;
-  overflow: hidden;
+  // No `overflow: hidden` here: a card growing on hover (.hover-grow) and its glow
+  // must be able to extend beyond the container
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -13,21 +12,20 @@
   gap: 2rem;
   align-items: center;
   justify-content: center;
-  border-radius: 1rem;
   flex-wrap: wrap;
   height: 100%;
   flex-grow: 1;
-
-
 }
 
 #add-topic-card {
-  border: 0.1rem dashed white;
+  border: 1px dashed rgba(var(--accent-rgb), .5);
   min-width: 30rem;
-}
-
-#add-topic-card:hover {
   cursor: pointer;
+  transition: border-color .2s ease;
+
+  &:hover {
+    border-color: var(--accent);
+  }
 }
 
 .topic-card {
@@ -35,6 +33,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: row;
+  border-radius: var(--bs-border-radius);
 
   > .card-img-top {
     height: 10rem;
@@ -43,8 +42,9 @@
     justify-content: center;
     align-items: center;
     font-size: 2rem;
-    background-color: #0f9797;
-    object-fit: cover ;
+    color: var(--accent);
+    background-color: rgba(var(--accent-rgb), .08);
+    object-fit: cover;
     object-position: center;
   }
 

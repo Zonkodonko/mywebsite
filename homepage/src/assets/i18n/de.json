@@ -49,6 +49,7 @@
     }
   },
   "period": "von {{from}} bis {{to}}",
+  "periodOngoing": "seit {{from}}",
   "global": {
     "back": "Zurück",
     "cancel": "Abbrechen",

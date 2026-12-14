@@ -8,7 +8,6 @@ import {NgbCollapse} from '@ng-bootstrap/ng-bootstrap';
 import {SkillOverviewComponent} from './skill-overview/skill-overview.component';
 import {TranslatePipe} from '@ngx-translate/core';
 import {AboutmeComponent} from './aboutme/aboutme.component';
-import {AppModule} from "../app-module";
 import {BlogModule} from '../blog/blog-module';
 
 
@@ -27,7 +26,6 @@ import {BlogModule} from '../blog/blog-module';
     NgbCollapse,
     TranslatePipe,
     FormsModule,
-    AppModule,
     BlogModule
   ]
 })

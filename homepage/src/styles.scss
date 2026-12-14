@@ -10,7 +10,18 @@ body {
   max-height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
-  width: calc(100vw + 13px);
+  margin: 0;
+  width: 100%;
+
+  // Hide the scrollbar without making the body wider than the viewport.
+  // (A `width: calc(100vw + Xpx)` hack overflows on devices with overlay
+  // scrollbars, because nothing covers those X pixels there.)
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .shiny::before {
@@ -62,3 +73,17 @@ body {
 }
 
 
+
+// Hover/focus highlight for interactive cards: grows the element and adds an
+// accent glow
+.hover-grow {
+  transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s ease, border-color .3s ease;
+
+  &:hover,
+  &:focus-within {
+    transform: scale(1.05);
+    border-color: rgba(var(--accent-rgb), .4);
+    // Glow on all sides of the element
+    box-shadow: 0 0 1.5rem rgba(var(--accent-rgb), .45);
+  }
+}

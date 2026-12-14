@@ -8,13 +8,8 @@
   position: relative;
   padding-top: 1rem;
   padding-bottom: 1rem;
-  box-shadow: var(--bs-box-shadow);
-  transition: box-shadow 0.2s ease-in-out;
-  border-radius: 0.2rem;
-
-  &:hover {
-    box-shadow: 1px 1px 20px 1px rgba(0, 0, 0, 0.5);
-  }
+  border-radius: var(--bs-border-radius);
+  overflow: hidden;
 
   .article-text {
     max-height: 15rem;
@@ -79,6 +74,9 @@
 
         height: 1.3rem;
         white-space: nowrap;
+        font-size: .85rem;
+        // Dimmed text color of the card, works on light and dark surfaces
+        color: color-mix(in srgb, currentColor 65%, transparent);
       }
     }
 
@@ -95,6 +93,7 @@
   object-position: center;
   flex-shrink: 1;
   overflow: hidden;
+  border-radius: var(--bs-border-radius);
 }
 
 

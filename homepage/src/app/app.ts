@@ -80,6 +80,13 @@ export class App implements OnInit {
     return this.themeService.getThemeUrl();
   }
 
+  /**
+   * Notify listeners that the theme stylesheet (and thus its CSS variables) is available.
+   */
+  onThemeLoaded() {
+    this.themeService.notifyThemeLoaded();
+  }
+
   get currentTheme() {
     return this.themeService.currentTheme;
   }

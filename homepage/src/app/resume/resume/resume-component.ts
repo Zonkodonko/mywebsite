@@ -1,4 +1,4 @@
-import {Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, inject, NgZone, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {de, en} from '../resources/resume';
 import {ViewportScroller} from '@angular/common';
 import {TranslateService} from '@ngx-translate/core';
@@ -6,27 +6,40 @@ import {ResumeData} from '../data/ResumeData';
 import {ResumeApiService} from '../services/resume-api-service';
 import {Subscription} from 'rxjs';
 
+/** Time (ms) without scroll events after which scrolling counts as finished. */
+const SCROLL_IDLE_MS = 200;
+
+/**
+ * Share of the viewport height the hero must still cover for the user to count
+ * as being in the hero section.
+ */
+const HERO_VISIBLE_SHARE = 0.9;
+
 @Component({
   selector: 'app-resume',
   standalone: false,
   templateUrl: './resume-component.html',
   styleUrl: './resume-component.scss'
 })
-export class ResumeComponent implements OnInit, OnDestroy {
+export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   public resume!: ResumeData;
-
-  public backgroundParticles: number[] = []
 
   private languageSubscription!: Subscription;
 
   @ViewChild('resumeContainer')
   private resumeContainer!: ElementRef<HTMLElement>;
 
+  @ViewChild('scrollHint')
+  private scrollHint!: ElementRef<HTMLElement>;
+
+  private readonly zone = inject(NgZone);
+  private scrollIdleTimer = 0;
+  private removeScrollListener?: () => void;
+
   constructor(public viewportScroller: ViewportScroller,
               private translate: TranslateService,
               private resumeService: ResumeApiService) {
-    this.backgroundParticles = Array(50).fill(0);
   }
 
   ngOnInit(): void {
@@ -36,8 +49,48 @@ export class ResumeComponent implements OnInit, OnDestroy {
     this.fetchResume();
   }
 
+  ngAfterViewInit(): void {
+    // The page scrolls on <body>. Runs outside the Angular zone, because the class
+    // is toggled directly on the element and needs no change detection.
+    this.zone.runOutsideAngular(() => {
+      const onScroll = () => this.updateScrollHint();
+      document.body.addEventListener('scroll', onScroll, {passive: true});
+      this.removeScrollListener = () => document.body.removeEventListener('scroll', onScroll);
+      // The page may be restored at a scroll position below the hero
+      this.updateScrollHint(false);
+    });
+  }
+
   ngOnDestroy(): void {
     this.languageSubscription.unsubscribe();
+    this.removeScrollListener?.();
+    clearTimeout(this.scrollIdleTimer);
+  }
+
+  /**
+   * Updates the visibility of the scroll hint.
+   *
+   * The hint is only shown while the user is in the hero section, that is while the
+   * hero still covers {@link HERO_VISIBLE_SHARE} of the viewport. In addition it is
+   * hidden while the page is being scrolled and shown again once no scroll event
+   * arrived for {@link SCROLL_IDLE_MS}.
+   *
+   * @param scrolling whether the call was triggered by a scroll event
+   */
+  private updateScrollHint(scrolling = true) {
+    const hint = this.scrollHint?.nativeElement;
+    const hero = hint?.parentElement;
+    if (!hint || !hero) {
+      return;
+    }
+    const inHero = hero.getBoundingClientRect().bottom >= window.innerHeight * HERO_VISIBLE_SHARE;
+    hint.classList.toggle('is-outside-hero', !inHero);
+    if (!scrolling) {
+      return;
+    }
+    hint.classList.add('is-scrolling');
+    clearTimeout(this.scrollIdleTimer);
+    this.scrollIdleTimer = window.setTimeout(() => hint.classList.remove('is-scrolling'), SCROLL_IDLE_MS);
   }
 
   private fetchResume() {
@@ -58,6 +111,6 @@ export class ResumeComponent implements OnInit, OnDestroy {
    * @param id of element
    */
   public scrollTo(id: string) {
-    document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'center'});
+    document.getElementById(id)?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 }

@@ -9,7 +9,8 @@ export type Career = {
   title: string,
   description: string[],
   from: number,
-  to: number
+  // Omitted for the current position
+  to?: number
 }[]
 
 export type Skill = {

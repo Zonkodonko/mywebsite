@@ -1,8 +1,10 @@
 <div class="min-vh-100 d-flex flex-column justify-content-center align-items-stretch">
   <!--  TOPIC  -->
-  <div class="topic-header d-flex flex-row container-primary shadow">
-    <img [src]="topic.image" class="topic-image">
-    <div class="d-flex flex-column justify-content-center ms-3">
+  <div class="topic-header d-flex flex-row glass">
+    @if (topic.image) {
+      <img [src]="topic.image" class="topic-image" [alt]="topic.title">
+    }
+    <div class="topic-text d-flex flex-column ms-3">
       <span class="fs-5 fw-bold">{{topic.title}}</span>
       <div class="topic-description" [innerHTML]="topic.description"></div>
     </div>

@@ -1,19 +1,23 @@
 <ul id="career-list">
-  @for (exp of career; track exp; let isLast = $last) {
-    <li class="list-unstyled">
+  @for (exp of career; track exp.title + exp.from; let isLast = $last) {
+    <li>
       <div class="d-grid bullet-content">
         <div class="bullet-shape">
-          <div class="bullet-ring-shape mx-auto my-auto">
-            <div class="bullet-inner-circle"></div>
+          <div class="bullet-ring-shape"></div>
+        </div>
+        <div class="bullet-header" intersect-anim>
+          <div class="bullet-text">
+            <span class="fw-semibold fs-4">{{ exp.title }}</span>
+            @if (exp.to) {
+              <span class="bullet-period" [innerHTML]="'period' | translate:{from:dateFormat(exp.from),to:dateFormat(exp.to)}"></span>
+            } @else {
+              <span class="bullet-period" [innerHTML]="'periodOngoing' | translate:{from:dateFormat(exp.from)}"></span>
+            }
           </div>
         </div>
-        <div class="bullet-header d-flex flex-row align-items-center flex-grow-1" intersect-anim>
-          <div class="bullet-text" >
-            <span class="fw-bold fs-3">{{ exp.title }}</span>
-            <span class="ms-1" [innerHTML]="'period' | translate:{from:dateFormat(exp.from),to:dateFormat(exp.to)}"></span>
-          </div>
-        </div>
-        <div *ngIf="!isLast" class="connection-line"></div>
+        @if (!isLast) {
+          <div class="connection-line"></div>
+        }
         <ul class="bullet-details" intersect-anim>
           @for (bullet of exp.description; track bullet) {
             <li>{{ bullet }}</li>

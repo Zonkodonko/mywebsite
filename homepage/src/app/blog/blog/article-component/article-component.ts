@@ -2,10 +2,10 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {BlogArticleRaw, EditArticle} from '../../data/BlogTypes';
 import {TranslateService} from '@ngx-translate/core';
 import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
-import {marked} from 'marked';
+import {Marked} from 'marked';
 import {getArticleRenderer} from '../../../shared/utils/marked-extension';
 import {BlogService} from '../../services/blog-service';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {AuthenticationService} from '../../../authentication/authentication.service';
 import {ArticleApi} from '../../services/article-service/article-api';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
@@ -13,6 +13,7 @@ import {ArticleDialog} from '../../article-dialog/article-dialog';
 import {Subscription} from 'rxjs';
 import {TopicApi} from '../../services/topic-service/topic-api';
 import {LocalizedText} from '../../../shared/translation/LocalizedText';
+import {ConfirmDialog} from '../../../shared/components/confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-article-component',
@@ -40,7 +41,8 @@ export class ArticleComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private articleService: ArticleApi,
     private modalService: NgbModal,
-    private topicService: TopicApi
+    private topicService: TopicApi,
+    private router: Router
   ) {
   }
 
@@ -92,8 +94,10 @@ export class ArticleComponent implements OnInit, OnDestroy {
   updateDisplayData() {
     const lang = this.langService.getCurrentLang();
     this.title = this.article.title[lang];
-    marked.use({renderer: getArticleRenderer(this.article.id, this.article.lastChange)});
-    this.content = this.sanitizer.bypassSecurityTrustHtml(marked.parse(this.article.content[lang], {async: false}));
+    // Dedicated Marked instance: `marked.use()` on the global instance adds another
+    // renderer on every call (grows with every language switch).
+    const parser = new Marked({renderer: getArticleRenderer(this.article.id, this.article.lastChange)});
+    this.content = this.sanitizer.bypassSecurityTrustHtml(parser.parse(this.article.content[lang] ?? '', {async: false}));
     if(this.topicNames != undefined){
       this.topic = this.topicNames[lang];
     }
@@ -110,6 +114,14 @@ export class ArticleComponent implements OnInit, OnDestroy {
           this.updateDisplayData();
         }
       )
+    });
+  }
+
+  public deleteArticle() {
+    this.modalService.open(ConfirmDialog, {centered: true, size: 'sm'}).closed.subscribe(() => {
+      this.articleService.deleteArticle(this.article.id).subscribe(() => {
+        this.router.navigate(['/blog', this.article.topic]);
+      });
     });
   }
 

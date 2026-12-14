@@ -1,4 +1,5 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {marked} from 'marked';
 import environment from '../../../../../environment';
 import {BlogService} from '../../../services/blog-service';
@@ -37,6 +38,7 @@ export class ArticleOverview implements OnInit{
   public articlesRaw: ArticleWithoutContentRaw[] = [];
   public articlesDisplay: ArticleWithoutContent[] = [];
   private creating?: ArticleCreationData;
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(private blogService: BlogService,
               private langService: TranslateService,
@@ -48,16 +50,10 @@ export class ArticleOverview implements OnInit{
   @Input()
   set topicId(id: string) {
     this._topicId = id;
-    const lang = this.langService.getCurrentLang();
     this.blogService.getFullTopic(id).subscribe(
       blog => {
         this.topicRaw = blog.topic;
-        this.topic = {
-          ...blog.topic,
-          title: blog.topic.title[lang],
-          description: marked.parse(blog.topic.description[lang], {async: false}),
-          image: `${environment.backendUrl}/images/topic/${id}`
-        }
+        this.updateTopicTexts();
         this.articlesRaw = blog.articles;
         this.updateArticles();
       }
@@ -65,9 +61,24 @@ export class ArticleOverview implements OnInit{
   }
 
   ngOnInit(): void {
-    this.langService.onLangChange.subscribe(() => {
+    // Without unsubscribing, every visited topic left a subscriber behind (memory leak)
+    this.langService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.updateTopicTexts();
       this.updateArticles();
     })
+  }
+
+  private updateTopicTexts() {
+    if (this.topicRaw == undefined) {
+      return;
+    }
+    const lang = this.langService.getCurrentLang();
+    this.topic = {
+      ...this.topicRaw,
+      title: this.topicRaw.title[lang],
+      description: marked.parse(this.topicRaw.description[lang] ?? '', {async: false}),
+      image: `${environment.backendUrl}/images/topic/${this._topicId}`
+    }
   }
 
   updateArticles() {

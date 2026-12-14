@@ -1,8 +1,9 @@
 
-<div class="skill-container overflow-hidden position-relative" [class.editmode-border]="isEditMode">
-  @for (category of sortedCategories; track category;) {
-    <span>
-      <div class="category-header border-body">
+<div class="skill-container position-relative" [class.editmode-border]="isEditMode">
+  @for (category of sortedCategories; track category.cat) {
+    @if (isEditMode || category.skills.length > 0) {
+    <div class="skill-category">
+      <div class="category-header">
         <span>{{ 'resume.skills.category.' + category.cat | translate }}</span>
         @if (isEditMode) { <!-- Add Button -->
           <button class="btn bg-transparent border-0" (click)="addSkill(category.cat)">
@@ -10,22 +11,20 @@
           </button>
         }
       </div>
-    </span>
 
-    <div>
       <div class="category-content-container">
-        @for (skill of sortSkills(category.cat); track skill; let skillIndex = $index;) {
+        @for (skill of category.skills; track skill) {
           @if (isEditMode) {
             <div class="skill-input-container">
               <button class="btn bg-transparent border-0" (click)="deleteSkill(skill)">
                 <i class="bi bi-x-lg"></i>
               </button>
-              <input type="text" class="bg-transparent border-0 text-body skill-item" [(ngModel)]="skill.name"/>
+              <input type="text" class="bg-transparent border-0 text-body skill-item" [(ngModel)]="skill.name" aria-label="Skill"/>
             </div>
           } @else {
             <span class="skill-item">{{ skill.name }}</span>
           }
-        <span class="level-bar level-{{skill.level}}">
+        <span class="level-bar level-{{skill.level}}" [attr.aria-label]="skill.level + ' / 5'">
           @for (level of [1,2,3,4,5]; track level) {
             <div class="level-indicator" (click)="updateSkillLevel(skill,level)"></div>
           }
@@ -33,10 +32,11 @@
         }
       </div>
     </div>
+    }
   }
 
   @if (isLoggedIn) { <!-- Edit Button -->
-    <button id="editButton" class="btn float-end bg-transparent border-0" (click)="toggleEditMode()">
+    <button id="editButton" class="btn bg-transparent border-0" (click)="toggleEditMode()">
       <i class="bi" [ngClass]="{'bi-pencil-fill':!isEditMode,'bi-floppy2-fill': isEditMode}"></i>
     </button>
   }
