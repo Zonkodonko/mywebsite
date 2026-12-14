@@ -1,5 +1,6 @@
 # ---- Build Stage ----
-FROM gradle:8.10.2-jdk21-alpine AS builder
+# Java version must match the toolchain in build.gradle
+FROM gradle:8.14.3-jdk24-alpine AS builder
 WORKDIR /workspace
 
 # Build-Definitionen für Cache nutzen
@@ -13,7 +14,7 @@ COPY . .
 RUN gradle --no-daemon clean bootJar
 
 # ---- Runtime Stage ----
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:24-jre-alpine
 
 ENV TZ=UTC \
     JAVA_OPTS="" \
