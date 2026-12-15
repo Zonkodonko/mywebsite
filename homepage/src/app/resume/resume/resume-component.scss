@@ -94,14 +94,17 @@
     text-decoration: none;
     border: 1px solid var(--border-subtle);
     background: rgba(255, 255, 255, .04);
-    transition: color .2s ease, border-color .2s ease, transform .2s ease, font-size .2s ease;
+    // Only transform is animated: animating font-size made the browser redo layout
+    // and redraw the icon glyph on every frame, which looked jerky
+    transition: color .2s ease, border-color .2s ease, transform .2s ease;
     font-size: 1.25rem;
+    // Keeps the link on its own compositor layer, so scaling stays smooth
+    will-change: transform;
 
     &:hover,
     &:focus-visible {
       border-color: rgba(var(--accent-rgb), .5);
       transform: scale(1.05);
-      font-size: 1.3rem;
     }
   }
 }
@@ -167,8 +170,12 @@
 
 // Wide enough for two topic cards (2 × 35rem) plus the 2rem gap in one row,
 // plus 1rem on each side for a card growing on hover
-#projects {
+#blog {
   width: min(100%, 74rem);
+
+  .section-title {
+    margin-bottom: 4rem;
+  }
 }
 
 .section-title {

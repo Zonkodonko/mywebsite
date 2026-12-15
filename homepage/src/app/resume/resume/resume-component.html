@@ -16,7 +16,7 @@
         <button type="button" class="nav-pill" (click)="scrollTo('aboutme')">{{ "resume.aboutme.title" | translate }}</button>
         <button type="button" class="nav-pill" (click)="scrollTo('experience')">{{ "resume.experience.title" | translate }}</button>
         <button type="button" class="nav-pill" (click)="scrollTo('skills')">{{ "resume.skills.title" | translate }}</button>
-        <button type="button" class="nav-pill" (click)="scrollTo('projects')">{{ "resume.projects.link" | translate }}</button>
+        <button type="button" class="nav-pill" (click)="scrollTo('blog')">{{ "resume.blog.link" | translate }}</button>
       </nav>
 
       <div class="socials-container">
@@ -49,8 +49,8 @@
         <app-skill-overview [skills]="resume.skills"></app-skill-overview>
       </div>
     </section>
-    <section id="projects" class="resume-section">
-      <h2 class="section-title">{{ "resume.projects.title" | translate }}</h2>
+    <section id="blog" class="resume-section">
+      <h2 class="section-title">{{ "resume.blog.title" | translate }}</h2>
       <app-topic-overview-component></app-topic-overview-component>
     </section>
   </main>

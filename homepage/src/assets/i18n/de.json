@@ -35,9 +35,9 @@
         "devtools": "Dev Tools"
       }
     },
-    "projects": {
-      "title": "Meine öffentlichen Projekte",
-      "link": "Öffentliche Projekte"
+    "blog": {
+      "title": "Mein Blog",
+      "link": "Mein Blog"
     }
   },
   "blog": {
