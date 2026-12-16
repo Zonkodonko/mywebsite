@@ -34,7 +34,7 @@
     z-index: -1;
     background:
       linear-gradient(rgba(var(--bs-body-bg-rgb), .3), rgba(var(--bs-body-bg-rgb), .3)),
-      url("/assets/vortrag_lachen_komprimiert.JPG") 100% 30% / cover no-repeat;
+      url("/assets/vortrag-lachen-web.jpg") 100% 30% / cover no-repeat;
     mask-image:
       linear-gradient(to right, transparent 8.5%, rgba(0, 0, 0, .1) 21.3%, rgba(0, 0, 0, .35) 32.3%, rgba(0, 0, 0, .7) 42.5%, rgba(0, 0, 0, .92) 51%, #000 57.8%),
       linear-gradient(to top, transparent 0%, rgba(0, 0, 0, .15) 10%, rgba(0, 0, 0, .45) 20%, rgba(0, 0, 0, .8) 32%, #000 42%);
@@ -267,7 +267,7 @@
       inset: 0;
       background:
         linear-gradient(rgba(var(--bs-body-bg-rgb), .65), rgba(var(--bs-body-bg-rgb), .65)),
-        url("/assets/vortrag_lachen_komprimiert.JPG") 40% 30% / cover no-repeat;
+        url("/assets/vortrag-lachen-web.jpg") 40% 30% / cover no-repeat;
       mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .6) 12%, #000 25%, #000 60%, rgba(0, 0, 0, .6) 78%, transparent 100%);
     }
   }
