@@ -96,12 +96,25 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
   private fetchResume() {
     const lang = this.translate.getCurrentLang();
     this.resume = lang === 'de' ? de : en;
-    if(this.resume.skills.length === 0) {
-      this.resumeService.fetchResume().subscribe(resume => {
-        Object.assign(this.resume,resume);
-      })
-    }
+    this.fetchSkills();
     this.fetchAboutMe(lang);
+  }
+
+  /**
+   * Replaces the local skills with the ones saved in backend, if there are any.
+   * The local skills stay as a fallback while backend has none or cannot be reached.
+   */
+  private fetchSkills() {
+    this.resumeService.fetchSkillset().subscribe({
+      next: skills => {
+        if (skills.length > 0) {
+          this.resume = {...this.resume, skills};
+        }
+      },
+      error: () => {
+        // Keep the local skills
+      }
+    });
   }
 
   /**

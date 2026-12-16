@@ -96,6 +96,8 @@ export class SkillOverviewComponent implements OnInit {
       complete: () => {
         this.setEditMode(false);
         this.skills = skills;
+        // Reload, so newly created skills get the ids assigned by backend
+        this.resumeService.fetchSkillset().subscribe(saved => this.skills = saved);
       },
       error: () => {
         this.setEditMode(false);
