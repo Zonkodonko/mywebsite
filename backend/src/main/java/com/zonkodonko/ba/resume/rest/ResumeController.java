@@ -6,6 +6,8 @@ import com.zonkodonko.ba.resume.data.Skill;
 import com.zonkodonko.ba.resume.rest.dtos.incoming.CareerStepDto;
 import com.zonkodonko.ba.resume.rest.dtos.outgoing.CareerStepClientDto;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,6 +37,17 @@ class ResumeController {
 	@GetMapping("/skills")
 	public Collection<Skill> getSkills() {
 		return resumeService.getResume().getSkills();
+	}
+
+	/**
+	 * Get the about me text of a language.
+	 *
+	 * @param lang language of the text
+	 * @return the text, or 404 if none has been saved for this language yet
+	 */
+	@GetMapping(value = "/aboutme/{lang}", produces = MediaType.TEXT_PLAIN_VALUE)
+	public ResponseEntity<String> getAboutMe(@PathVariable String lang) {
+		return ResponseEntity.of(resumeService.getAboutMe(lang));
 	}
 
 	@PostMapping("/aboutme/{lang}")

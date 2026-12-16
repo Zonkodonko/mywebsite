@@ -94,12 +94,34 @@ export class ResumeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private fetchResume() {
-    this.resume = this.translate.getCurrentLang() === 'de' ? de : en;
+    const lang = this.translate.getCurrentLang();
+    this.resume = lang === 'de' ? de : en;
     if(this.resume.skills.length === 0) {
       this.resumeService.fetchResume().subscribe(resume => {
         Object.assign(this.resume,resume);
       })
     }
+    this.fetchAboutMe(lang);
+  }
+
+  /**
+   * Replaces the local about me text with the one saved in backend, if there is one.
+   * The local text stays as a fallback while backend has none or cannot be reached.
+   *
+   * @param lang language to fetch the text for
+   */
+  private fetchAboutMe(lang: string) {
+    this.resumeService.fetchAboutMe(lang).subscribe({
+      next: aboutMe => {
+        // Ignore a late response after the language was switched again
+        if (aboutMe.trim() && lang === this.translate.getCurrentLang()) {
+          this.resume = {...this.resume, aboutMe};
+        }
+      },
+      error: () => {
+        // Keep the local text
+      }
+    });
   }
 
   get lang() {

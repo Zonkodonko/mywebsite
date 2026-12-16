@@ -7,6 +7,7 @@ import com.zonkodonko.ba.resume.rest.dtos.outgoing.CareerStepClientDto;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.Collection;
+import java.util.Optional;
 
 public interface ResumeService {
 
@@ -17,6 +18,14 @@ public interface ResumeService {
 	void updateCareer(Collection<CareerStep> skills);
 
 	void updateAboutMe(String lang, String aboutMe);
+
+	/**
+	 * Get the about me text of a language.
+	 *
+	 * @param lang language of the text; unsupported languages fall back to English
+	 * @return the text, or empty if none has been saved for this language yet
+	 */
+	Optional<String> getAboutMe(String lang);
 
 	/**
 	 * Get all career steps.

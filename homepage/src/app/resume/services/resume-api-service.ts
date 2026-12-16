@@ -32,6 +32,15 @@ export class ResumeApiService {
     return this.http.get<Skill[]>(`${this.url}/skills`);
   }
 
+  /**
+   * Fetch the about me text stored in backend.
+   * @param lang language of the text
+   * @returns the text; fails with 404 if none has been saved for this language yet
+   */
+  fetchAboutMe(lang: string): Observable<string> {
+    return this.http.get(`${this.url}/aboutme/${lang}`, {responseType: 'text'});
+  }
+
   updateAboutMe(aboutMe: string, lang: string) {
     return this.http.post(`${this.url}/aboutme/${lang}`, aboutMe, {headers: this.authService.getAuthHeaders()});
   }
