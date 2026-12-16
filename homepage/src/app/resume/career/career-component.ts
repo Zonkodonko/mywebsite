@@ -118,7 +118,7 @@ export class CareerComponent implements OnInit {
 
   /**
    * Shows the career steps stored in backend in the current language, sorted by
-   * start date, oldest first. The given career steps (local resume data) are only
+   * start date, newest first. The given career steps (local resume data) are only
    * a fallback while backend has none or cannot be reached.
    */
   private updateDisplayedCareer() {
@@ -130,6 +130,6 @@ export class CareerComponent implements OnInit {
       from: step.from,
       to: step.to ?? undefined
     }));
-    this.displayedCareer = [...(stored.length > 0 ? stored : this._career)].sort((a, b) => a.from - b.from);
+    this.displayedCareer = [...(stored.length > 0 ? stored : this._career)].sort((a, b) => b.from - a.from);
   }
 }
