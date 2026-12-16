@@ -8,3 +8,14 @@
 /ba/gradle/
 /backend/src/main/resources/application.yml
 /backend/src/main/resources/application-prod.yml
+
+# Images and videos are copied to the server with the deploy, not versioned
+/homepage/src/assets/**/*.[jJ][pP][gG]
+/homepage/src/assets/**/*.[jJ][pP][eE][gG]
+/homepage/src/assets/**/*.[pP][nN][gG]
+/homepage/src/assets/**/*.[wW][eE][bB][pP]
+/homepage/src/assets/**/*.[mM][pP]4
+
+# Local data written by the backend (about me texts)
+/backend/data/
+/data/
